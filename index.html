@@ -3,73 +3,50 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sanaria Design</title>
-    <!-- پەیوەندیکردن بە فایلی CSS -->
+    <title>Zhiwar Jaff Dev</title>
     <link rel="stylesheet" href="style.css">
-    <!-- لینکی ئایکۆنەکان (FontAwesome) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 </head>
 <body>
+    <!-- باگراوندی جوڵاو (GIF / ڤیدیۆ) -->
+    <div id="bg"></div>
+    <div id="bg-overlay"></div>
 
-    <div class="container">
-        <!-- بەشی وێنە و ناو -->
-        <div class="profile-section">
+    <main class="container">
+        <section class="profile-section">
             <div class="avatar-container">
-                <!-- لێرە وێنەی خۆت دابنێ -->
-                <img src="https://via.placeholder.com/150" alt="Sanaria Design" class="avatar">
+                <img id="avatar" class="avatar" src="assets/profile.png" alt="Zhiwar Jaff Dev">
             </div>
-            <h1 class="username">@sanaria22</h1>
-            <p class="bio">
-                ئامادەین بۆ دروستکردنی: سیمینار • ڕاپۆرت • پۆستەر<br>
-                سیڤی • دیزاینی دەفتەر بۆ هەر بوارێک
-            </p>
-        </div>
+            <h1 id="name" class="username">Zhiwar Jaff Dev</h1>
+            <p id="bio" class="bio"></p>
+        </section>
 
-        <!-- دوگمەکانی سۆشیال میدیا -->
-        <div class="links-container">
-            <a href="https://instagram.com/sanaria_technologya" class="link-btn" target="_blank">
-                <span>Instagram</span>
-                <i class="fab fa-instagram"></i>
-            </a>
+        <div id="contact" class="mini-row"></div>
+        <nav id="links" class="links-container"></nav>
+    </main>
 
-            <div class="links-container">
-            <a href="https://instagram.com/sanaria_design" class="link-btn" target="_blank">
-                <span>Instagram 2</span>
-                <i class="fab fa-instagram"></i>
-            </a>
-            
-            <a href="https://tiktok.com/@sanariadesign" class="link-btn" target="_blank">
-                <span>TikTok</span>
-                <i class="fab fa-tiktok"></i>
-            </a>
-
-            <a href="https://snapchat.com/add/sanariadesigne
-                " class="link-btn" target="_blank">
-                <span>Snapchat</span>
-                <i class="fab fa-snapchat"></i>
-            </a>
-
-            <a href="https://t.me/Sanaria_Students_Tech" class="link-btn" target="_blank">
-                <span>Telegram</span>
-                <i class="fab fa-telegram"></i>
-            </a>
-
-            <a href="https://facebook.com/sanariatechnologya" class="link-btn" target="_blank">
-                <span>Facebook</span>
-                <i class="fab fa-facebook"></i>
-            </a>
-
-              <a href="https://www.facebook.com/share/19JzZuzRRh/?mibextid=wwXIfr" class="link-btn" target="_blank">
-                <span>Facebook 2</span>
-                <i class="fab fa-facebook"></i>
-            </a>  
-
-            <a href="https://youtube.com/@sanaria_technology" class="link-btn" target="_blank">
-                <span>YouTube</span>
-                <i class="fab fa-youtube"></i>
-            </a>
+    <!-- هەڵبژاردنی ئەکاونت -->
+    <div id="pick-modal" class="ad-modal hidden" role="dialog" aria-modal="true">
+        <div class="ad-box">
+            <h3 id="pick-title"></h3>
+            <div id="pick-list" class="links-container"></div>
+            <button id="pick-close" class="ad-close" aria-label="داخستن">&times;</button>
         </div>
     </div>
 
+    <!-- پەنجەرەی ڕیکلام -->
+    <div id="ad-modal" class="ad-modal hidden" role="dialog" aria-modal="true">
+        <div class="ad-box">
+            <span class="ad-tag">ڕیکلام</span>
+            <img id="ad-image" class="ad-image hidden" alt="">
+            <h3 id="ad-title"></h3>
+            <p id="ad-text"></p>
+            <a id="ad-open" class="ad-open hidden" target="_blank" rel="noopener noreferrer">بینینی ڕیکلامەکە</a>
+            <button id="ad-continue" class="ad-continue" disabled></button>
+            <button id="ad-close" class="ad-close" aria-label="داخستن">&times;</button>
+        </div>
+    </div>
+
+    <script type="module" src="app.js"></script>
 </body>
 </html>

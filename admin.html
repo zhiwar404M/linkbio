@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ku" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex">
+<title>پانێڵی کۆنتڕۆڵ</title>
+<style>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:#12102b;color:#fff;padding:16px;max-width:640px;margin-inline:auto}
+h2{margin:22px 0 10px;font-size:18px;color:#b9a8ff}
+label{display:block;font-size:13px;color:#cfcfe6;margin:10px 0 4px}
+input,textarea,select{width:100%;padding:11px;border-radius:10px;border:1px solid #3d3580;background:#1b1740;color:#fff;font-size:14px}
+input[type=checkbox]{width:auto}
+textarea{min-height:80px}
+button{padding:11px 16px;border:0;border-radius:10px;background:linear-gradient(45deg,#3b82f6,#8a2be2);color:#fff;font-size:14px;cursor:pointer}
+button.sm{padding:7px 11px;background:#2c2563}
+button.del{background:#8b1d3a}
+.card{background:#1b1740;border:1px solid #3d3580;border-radius:14px;padding:12px;margin-bottom:10px}
+.row{display:flex;gap:8px;align-items:center;margin-top:8px;flex-wrap:wrap}
+.row>*{flex:1}.row>button,.row>.chk{flex:0 0 auto}
+.chk{display:flex;align-items:center;gap:6px;font-size:13px}
+#msg{position:sticky;bottom:10px;background:#0b6b3a;padding:10px;border-radius:10px;margin-top:14px;display:none}
+#msg.err{background:#8b1d3a}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<h1>پانێڵی کۆنتڕۆڵ</h1>
+
+<div id="login">
+  <label>ئیمەیڵ</label><input id="em" type="email" autocomplete="username">
+  <label>وشەی نهێنی</label><input id="pw" type="password" autocomplete="current-password">
+  <div class="row"><button id="btnLogin">چوونەژوورەوە</button></div>
+</div>
+
+<div id="panel" class="hidden">
+  <h2>پرۆفایل</h2>
+  <label>ناو</label><input id="name">
+  <label>دەربارە (Bio)</label><textarea id="bio"></textarea>
+  <label>لینکی وێنەی پرۆفایل</label><input id="avatar" dir="ltr">
+  <label>ئیمەیلی کەسی</label><input id="email" dir="ltr" placeholder="name@gmail.com">
+  <label>وێبسایت</label><input id="website" dir="ltr" placeholder="https://...">
+
+  <h2>باگراوندی جوڵاو</h2>
+  <label>لینکی GIF / وێنە / mp4 (بۆ GitHub: assets/bg.gif)</label><input id="bgurl" dir="ltr">
+  <label>تاریکی سەر باگراوند: <b id="ovv"></b></label><input id="overlay" type="range" min="0" max="0.9" step="0.05">
+
+  <h2>دووگمەکان</h2>
+  <div id="links"></div>
+  <button class="sm" id="addLink">+ دووگمەی نوێ</button>
+
+  <h2>ڕیکلام</h2>
+  <label class="chk"><input type="checkbox" id="adOn"> ڕیکلام چالاک بێت</label>
+  <div class="row">
+    <div><label>چاوەڕێکردن (سەعات)</label><input id="cool" type="number" min="0"></div>
+    <div><label>چرکەی بەردەوامبوون</label><input id="skip" type="number" min="0"></div>
+  </div>
+  <div id="ads" style="margin-top:10px"></div>
+  <button class="sm" id="addAd">+ ڕیکلامی نوێ</button>
+
+  <div class="row" style="margin-top:22px"><button id="save">پاشەکەوتکردن</button><button class="sm" id="out">دەرچوون</button></div>
+</div>
+<div id="msg"></div>
+
+<script type="module">
+import { firebaseConfig } from "./firebase-config.js";
+import { defaults } from "./defaults.js";
+const V="10.12.2";
+const { initializeApp } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-app.js`);
+const { getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-auth.js`);
+const { getFirestore, doc, getDoc, setDoc } = await import(`https://www.gstatic.com/firebasejs/${V}/firebase-firestore.js`);
+const app=initializeApp(firebaseConfig), auth=getAuth(app), db=getFirestore(app), ref=doc(db,"site","main");
+const $=id=>document.getElementById(id);
+const ICONS=[["Instagram","fab fa-instagram"],["TikTok","fab fa-tiktok"],["Snapchat","fab fa-snapchat"],["Telegram","fab fa-telegram"],["Facebook","fab fa-facebook"],["YouTube","fab fa-youtube"],["WhatsApp","fab fa-whatsapp"],["GitHub","fab fa-github"],["LinkedIn","fab fa-linkedin"],["X","fab fa-x-twitter"],["لینک","fas fa-link"]];
+let S=null;
+const say=(t,err)=>{const m=$("msg");m.textContent=t;m.className=err?"err":"";m.style.display="block";setTimeout(()=>m.style.display="none",3500)};
+
+function el(tag,props={},kids=[]){const e=document.createElement(tag);Object.assign(e,props);kids.forEach(k=>e.append(k));return e}
+function field(ph,val,on,dir){const i=el("input",{placeholder:ph,value:val||""});if(dir)i.dir="ltr";i.oninput=()=>on(i.value);return i}
+
+function renderLists(){
+  const L=$("links");L.innerHTML="";
+  S.links.forEach((l,i)=>{
+    const sel=el("select");ICONS.forEach(([n,c])=>sel.append(el("option",{value:c,textContent:n,selected:c===l.icon})));
+    sel.onchange=()=>l.icon=sel.value;
+    const chk=el("input",{type:"checkbox",checked:l.enabled!==false});chk.onchange=()=>l.enabled=chk.checked;
+    const mv=(d)=>{const j=i+d;if(j<0||j>=S.links.length)return;[S.links[i],S.links[j]]=[S.links[j],S.links[i]];renderLists()};
+    L.append(el("div",{className:"card"},[
+      field("ناوی دووگمە",l.title,v=>l.title=v),
+      el("div",{className:"row"},[field("https://...",l.url,v=>l.url=v,1)]),
+      ...(l.accounts||[]).map((a,k)=>el("div",{className:"row"},[field("ناوی ئەکاونت",a.title,v=>a.title=v),field("https://...",a.url,v=>a.url=v,1),el("button",{className:"del sm",textContent:"×",onclick:()=>{l.accounts.splice(k,1);renderLists()}})])),
+      el("div",{className:"row"},[el("button",{className:"sm",textContent:"+ ئەکاونتی زیاتر (هەڵبژاردن)",onclick:()=>{(l.accounts=l.accounts||[]).push({title:"",url:""});renderLists()}})]),
+      el("div",{className:"row"},[sel,el("label",{className:"chk"},[chk,"چالاک"]),
+        el("button",{className:"sm",textContent:"↑",onclick:()=>mv(-1)}),el("button",{className:"sm",textContent:"↓",onclick:()=>mv(1)}),
+        el("button",{className:"del sm",textContent:"سڕینەوە",onclick:()=>{S.links.splice(i,1);renderLists()}})])
+    ]));
+  });
+  const A=$("ads");A.innerHTML="";
+  S.ads.items.forEach((a,i)=>A.append(el("div",{className:"card"},[
+    field("ناونیشانی ڕیکلام",a.title,v=>a.title=v),
+    el("div",{className:"row"},[field("دەق",a.text,v=>a.text=v)]),
+    el("div",{className:"row"},[field("لینکی وێنەی ڕیکلام",a.image,v=>a.image=v,1)]),
+    el("div",{className:"row"},[field("لینکی ڕیکلام https://...",a.url,v=>a.url=v,1),
+      el("button",{className:"del sm",textContent:"سڕینەوە",onclick:()=>{S.ads.items.splice(i,1);renderLists()}})])
+  ])));
+}
+function fill(){
+  $("name").value=S.name||"";$("bio").value=S.bio||"";$("avatar").value=S.avatar||"";
+  $("email").value=S.email||"";$("website").value=S.website||"";
+  $("bgurl").value=S.bg.url||"";$("overlay").value=S.bg.overlay??0.45;$("ovv").textContent=$("overlay").value;
+  $("adOn").checked=S.ads.enabled!==false;$("cool").value=S.ads.cooldownHours;$("skip").value=S.ads.skipSeconds;
+  renderLists();
+}
+$("overlay").oninput=()=>$("ovv").textContent=$("overlay").value;
+$("addLink").onclick=()=>{S.links.push({title:"",url:"",icon:"fas fa-link",enabled:true});renderLists()};
+$("addAd").onclick=()=>{S.ads.items.push({title:"",text:"",image:"",url:""});renderLists()};
+
+$("btnLogin").onclick=async()=>{try{await signInWithEmailAndPassword(auth,$("em").value,$("pw").value)}catch(e){say("ئیمەیڵ یان وشەی نهێنی هەڵەیە",1)}};
+$("out").onclick=()=>signOut(auth);
+$("save").onclick=async()=>{
+  S.name=$("name").value;S.bio=$("bio").value;S.avatar=$("avatar").value.trim();
+  S.email=$("email").value.trim();S.website=$("website").value.trim();
+  S.bg={url:$("bgurl").value.trim(),overlay:Number($("overlay").value)};
+  S.ads.enabled=$("adOn").checked;S.ads.cooldownHours=Number($("cool").value)||12;S.ads.skipSeconds=Number($("skip").value)||5;
+  try{await setDoc(ref,S);say("پاشەکەوت کرا ✓")}catch(e){say("نەتوانرا پاشەکەوت بکرێت: "+e.code,1)}
+};
+onAuthStateChanged(auth,async u=>{
+  $("login").classList.toggle("hidden",!!u);$("panel").classList.toggle("hidden",!u);
+  if(!u)return;
+  const s=await getDoc(ref);const r=s.exists()?s.data():{};
+  S=structuredClone({...defaults,...r,bg:{...defaults.bg,...(r.bg||{})},ads:{...defaults.ads,...(r.ads||{})},links:r.links||defaults.links});
+  S.ads.items=S.ads.items||[];fill();
+});
+</script>
+</body>
+</html>
